@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  */
 public class MovieServiceTestMatrixGenerator {
 
-    private static final String GROQ_API_KEY = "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";
+    private static final String GROQ_API_KEY ;
     private static final String GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
     public static void main(String[] args) throws IOException {
