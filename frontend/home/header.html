@@ -1,0 +1,168 @@
+<!-- header.html -->
+<header class="header cm-header">
+    <div class="header-container">
+        <!-- Logo -->
+        <a href="../home/home.html" class="logo-text">CineMaster</a>
+
+        <!-- Navigation -->
+        <nav class="cm-nav">
+            <a href="../home/home.html" class="nav-link">Home</a>
+            <a href="../movies/listMovieCus.html" class="nav-link">Movies</a>
+            <a href="../showtime/showtimeCus.html" class="nav-link">Showtimes</a>
+            <a href="../branch/theaterCus.html" class="nav-link">Theaters</a>
+            <a href="../discount/promotionCus.html" class="nav-link">Promotions</a>
+        </nav>
+
+        <!-- Auth area -->
+        <div class="auth-wrap" id="authArea"></div>
+    </div>
+</header>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Bebas+Neue&display=swap');
+
+    :root {
+        --primary: #e50914;
+        --text: #ffffff;
+        --muted: #cfd8e3;
+    }
+
+    body { padding-top: 96px; }
+
+    .cm-header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 100;
+        background: rgba(10, 19, 38, 0.94);
+        backdrop-filter: saturate(120%) blur(8px);
+        color: var(--text);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .cm-header::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(229,9,20,.65), rgba(34,193,255,.35), transparent);
+    }
+    .header-container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 18px 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    .logo-text {
+        font-family: 'Bebas Neue', sans-serif;
+        letter-spacing: 2.5px;
+        font-size: 2.4rem;
+        color: var(--primary);
+        text-decoration: none;
+        text-shadow: 0 0 10px rgba(229,9,20,.25);
+    }
+
+    .cm-nav {
+        display: flex;
+        gap: 28px;
+        align-items: center;
+    }
+    .nav-link {
+        position: relative;
+        color: var(--muted);
+        text-decoration: none;
+        font-family: 'Roboto', sans-serif;
+        font-weight: 600;
+        font-size: 1.05rem;
+        transition: color .2s ease;
+        padding: 8px 2px;
+    }
+    .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; bottom: -6px;
+        height: 2px;
+        background: linear-gradient(90deg, rgba(229,9,20,.9), rgba(34,193,255,.6));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .2s ease;
+    }
+    .nav-link:hover,
+    .nav-link.active { color: #fff; }
+    .nav-link:hover::after,
+    .nav-link.active::after { transform: scaleX(1); }
+
+    .auth-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .btn-auth, .btn-auth-outline {
+        padding: 8px 18px;
+        border-radius: 22px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+    .btn-auth {
+        border: 1.8px solid var(--primary);
+        background: transparent;
+        color: var(--primary);
+    }
+    .btn-auth:hover {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 0 14px rgba(229,9,20,.55);
+        transform: translateY(-1px);
+    }
+    .btn-auth-outline {
+        border: 1.8px solid #ffffff;
+        background: transparent;
+        color: #ffffff;
+    }
+    .btn-auth-outline:hover {
+        background: rgba(255,255,255,0.12);
+        box-shadow: 0 0 12px rgba(255,255,255,0.3);
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(255,255,255,.15);
+        background: #fff;
+    }
+    .user-name {
+        color: #eef3ff;
+        font-weight: 700;
+    }
+    .btn-logout {
+        background: transparent;
+        border: 1px solid rgba(255,255,255,.15);
+        color: #cfd8e3;
+        border-radius: 20px;
+        padding: 6px 14px;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+    .btn-logout:hover {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 0 10px rgba(229,9,20,.5);
+    }
+
+    @media (max-width:960px) {
+        .cm-nav { display:none; }
+        .header-container { padding:14px 20px; }
+        body { padding-top:78px; }
+    }
+</style>

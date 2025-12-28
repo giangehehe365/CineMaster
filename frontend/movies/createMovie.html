@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>CineMaster • Thêm Phim Mới</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/user.css">
+    <style>
+
+        label {
+            color: var(--muted2);
+            font-weight: 500;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .poster-preview{
+            width:100%; aspect-ratio:2/3; object-fit:cover;
+            border:1px solid var(--border); border-radius:12px;
+            background: #0a1427;
+            box-shadow: 0 8px 24px rgba(0,0,0,.4);
+            margin-bottom: 20px;
+        }
+
+        .trailer-preview{
+            width:100%; aspect-ratio:16/9; border:none; border-radius:12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.4);
+        }
+
+        h5.text-secondary {
+            color: var(--muted) !important;
+            font-weight: 600;
+            letter-spacing: .5px;
+        }
+
+        .ratio {
+            box-shadow: 0 0 0 1px var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="tickets-wall" aria-hidden="true">
+    <div class="tickets-layer l1"></div>
+    <div class="tickets-layer l2"></div>
+</div>
+
+<main class="shell">
+    <section class="film movie-panel">
+        <div class="panel-head">
+            <i class="fa-solid fa-cubes"></i>
+            <h2>Thêm phim mới</h2>
+        </div>
+        <form id="movie-form">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label>Tiêu đề</label><input id="title" class="form-control" required></div>
+                        <div class="col-md-6 mb-3"><label>Thể loại</label><input id="genre" class="form-control" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3"><label>Thời lượng (phút)</label><input type="number" id="duration" class="form-control" min="1" required></div>
+                        <div class="col-md-4 mb-3"><label>Ngày phát hành</label><input type="date" id="releaseDate" class="form-control" required></div>
+                        <div class="col-md-4 mb-3"><label>Đạo diễn</label><input id="director" class="form-control" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label>Diễn viên</label><textarea id="cast" class="form-control" rows="3" required></textarea></div>
+                        <div class="col-md-6 mb-3"><label>Mô tả</label><textarea id="description" class="form-control" rows="3" required></textarea></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3"><label>Ngôn ngữ</label><input id="language" class="form-control" required></div>
+                        <div class="col-md-4 mb-3"><label>Giới hạn độ tuổi</label><input id="ageRestriction" class="form-control" required></div>
+                        <div class="col-md-4 mb-3"><label>Quốc gia</label><input id="country" class="form-control" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label>Poster File</label><input type="file" id="posterFile" class="form-control" accept="image/*" onchange="previewPosterFile(this)"></div>
+                        <div class="col-md-6 mb-3">
+                            <label>Trailer</label>
+                            <input id="trailerUrl" class="form-control mb-2" placeholder="Nhập link hoặc chọn file" oninput="previewTrailer(this.value)">
+                            <input type="file" id="trailerFile" class="form-control" accept="video/*">
+                            <div id="uploadStatus" class="small text-info mt-1"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3"><label>Trạng thái</label>
+                        <select id="status" class="form-select" required>
+                            <option value="Coming Soon">Coming Soon</option>
+                            <option value="Now Showing">Now Showing</option>
+                            <option value="Ended">Ended</option>
+                        </select>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-secondary me-2" onclick="window.location.href='listMovies.html'">Danh Sách</button>
+                        <button type="submit" class="btn btn-primary">Tạo Phim</button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-center text-secondary mb-2">Poster Preview</h5>
+                    <img id="poster-preview" class="poster-preview"/>
+                    <h5 class="text-center text-secondary mb-2">Trailer Preview</h5>
+                    <!-- 🔹 Container hiển thị trailer -->
+                    <div id="trailer-container" class="ratio ratio-16x9" style="border-radius:12px; overflow:hidden;">
+                        <p class="text-center text-muted mt-2">🎬 Trailer preview sẽ hiển thị ở đây.</p>
+                    </div>
+
+
+                </div>
+            </div>
+        </form>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script type="module" src="../js/createMovie.js"></script>
+<script>
+    // Hàm chuyển link YouTube sang dạng embed custom
+    function getEmbedUrl(url){
+        const reg=/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=)([^#&?]*).*/;
+        const m=url.match(reg);
+        if (m && m[2].length===11) {
+            const videoId = m[2];
+            return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&loop=1&playlist=${videoId}`;
+        }
+        return "";
+    }
+
+    window.previewPosterFile=function(input){
+        const f=input.files[0];if(f){const r=new FileReader();r.onload=e=>document.getElementById('poster-preview').src=e.target.result;r.readAsDataURL(f);}
+    }
+    window.previewTrailer = function(url) {
+        const embedUrl = getEmbedUrl(url);
+        const iframe = document.getElementById('trailer-preview');
+        iframe.src = embedUrl || "";
+    }
+</script>
+<script src="../js/footer-loader.js"></script>
+</body>
+</html>

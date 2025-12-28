@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <title>CineMaster • User Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/user.css">
+    <style>
+
+        /* ===== PANEL TRÁI (PROFILE) ===== */
+        .profile-panel{ padding:26px 22px }
+        .hero{
+            display:grid; grid-template-columns:150px 1fr auto; gap:18px; align-items:center; margin-bottom:20px;
+        }
+        @media (max-width: 576px){ .hero{ grid-template-columns:110px 1fr; row-gap:12px } }
+
+        /* Avatar neon pulse */
+        .avatar-wrapper{
+            position:relative; width:150px; height:150px; border-radius:50%; overflow:hidden; cursor:pointer;
+            background:#000; border:2px solid #0e203f;
+            box-shadow:0 0 0 3px rgba(34,193,255,.15), var(--glow);
+            isolation:isolate;
+        }
+        .avatar-wrapper:after{
+            content:""; position:absolute; inset:-15%; border-radius:50%;
+            background:conic-gradient(from 0deg, rgba(34,193,255,.0) 0 70%, rgba(229,9,20,.7) 75%, rgba(34,193,255,.0) 100%);
+            animation: ring 3.5s linear infinite;
+            z-index:-1; filter: blur(14px);
+        }
+        @keyframes ring{ to{ transform: rotate(360deg) } }
+        .avatar-wrapper img{width:100%;height:100%;object-fit:cover;display:block}
+        .avatar-fab{
+            position:absolute; right:8px; bottom:8px; width:42px; height:42px; border-radius:50%;
+            border:1px solid #1b2b4a; background:#0e1a33; color:#cfe3ff;
+            display:flex; align-items:center; justify-content:center;
+            box-shadow: inset 0 0 12px rgba(34,193,255,.12);
+        }
+        .avatar-fab:hover{ background:#112040 }
+
+        .title h3{ margin:0; font-size:2rem; font-weight:900; letter-spacing:.2px }
+        .sub{ color:var(--muted); margin-top:6px }
+        .points{
+            background:#0d1b34; border:1px solid var(--border); border-radius:999px; padding:10px 14px;
+            color:#ffd166; display:inline-flex; gap:8px; align-items:center; height:fit-content; justify-self:end;
+            box-shadow: inset 0 0 0 1px rgba(34,193,255,.15);
+        }
+
+        /* Tabs trái (giữ id/profile.js) */
+        .pillbar{ display:flex; gap:10px; flex-wrap:wrap; margin:8px 0 14px; position:relative }
+        .nav-pills .nav-link{
+            background:linear-gradient(180deg,#0d1a33,#0a1427); border:1px solid var(--border); color:#e6f1ff;
+            border-radius:999px; padding:9px 16px; cursor:pointer; position:relative; overflow:hidden;
+            transition: transform .2s ease;
+        }
+        .nav-pills .nav-link:hover{ transform: translateY(-1px) }
+        .nav-pills .nav-link.active{
+            color:#fff; border-color:var(--blue);
+            box-shadow: 0 0 0 2px rgba(34,193,255,.18) inset, 0 0 24px rgba(34,193,255,.18);
+        }
+
+        /* Nội dung tabs */
+        .tab-card{ background:linear-gradient(180deg,#0b152a 0%, #0c162c 100%); border:1px solid var(--border); border-radius:16px; padding:18px }
+        .list-group-item{ background:transparent; color:#fff; border-color:#153055 }
+        .list-group-item strong{ color:#e8f4ff }
+
+
+
+        /* Popover avatar */
+        .popover{
+            position:fixed; z-index:2000; min-width:230px; display:none;
+            background:#0e1a33; border:1px solid var(--border); border-radius:12px; box-shadow:0 18px 40px rgba(0,0,0,.55); padding:8px;
+        }
+        .pop-item{ display:flex; gap:10px; align-items:center; padding:10px 12px; border-radius:10px; color:#e6f1ff; cursor:pointer }
+        .pop-item:hover{ background:#102241 }
+
+        /* Viewer */
+        .viewer{ position:fixed; inset:0; background:rgba(2,8,20,.86); display:none; align-items:center; justify-content:center; z-index:3000; backdrop-filter: blur(1px) }
+        .viewer.open{ display:flex }
+        .viewer img{ max-width:min(92vw,720px); max-height:80vh; border-radius:14px; border:1px solid var(--border); background:#000; box-shadow:var(--glow) }
+        .viewer .close{ position:absolute; top:18px; right:24px; background:transparent; border:none; color:#e6f1ff; font-size:1.7rem; cursor:pointer }
+
+        /* ===== PANEL PHẢI (PROMOTIONS) ===== */
+        .promo-panel{ padding:26px 22px }
+        .promo-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px }
+        .promo-logo{
+            width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+            background:linear-gradient(135deg,#0e1f3d,#0a152c); border:1px solid var(--border); box-shadow:0 0 0 2px rgba(34,193,255,.14) inset;
+        }
+        .promo-sub{ color:var(--muted) }
+
+        /* Băng chuyền news (CSS only) */
+        .rail{ margin-top:12px; overflow:hidden; border:1px solid var(--border); border-radius:14px; background:linear-gradient(180deg,#091326,#0b152a) }
+        .track{
+            display:flex; gap:14px; padding:14px; width:max-content; animation: marquee 40s linear infinite;
+        }
+        .rail:hover .track{ animation-play-state:paused }
+        @keyframes marquee{
+            from{ transform: translateX(0) } to{ transform: translateX(-50%) }
+        }
+        .promo{
+            min-width:310px; max-width:310px; background:#0e1d38; border:1px solid var(--border); border-radius:12px; padding:12px;
+            box-shadow:0 10px 24px rgba(0,0,0,.35); transition:.2s;
+        }
+        .promo:hover{ transform: translateY(-3px) }
+        .tag{ display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-size:.8rem; background:#11264a; border:1px solid #1b3a6b }
+        .ptime{ color:var(--muted); font-size:.85rem }
+        .cta{
+            margin-top:10px; display:inline-flex; gap:8px; align-items:center; padding:9px 12px; border-radius:10px; border:1px solid var(--red);
+            color:#fff; background:linear-gradient(180deg,#161a2a,#10182e);
+        }
+        .avatar-wrapper{
+            background:#000;
+            border:2px solid #0e203f;
+            box-shadow:
+                    0 0 0 3px rgba(34,193,255,.25),
+                    0 0 20px rgba(34,193,255,.45),
+                    0 0 60px rgba(34,193,255,.18);
+        }
+        .profile-panel {
+            position: relative; /* làm mốc cho avatarMenu */
+        }
+
+        #avatarMenu {
+            position: absolute;
+            z-index: 3000;
+            left: 0; /* lát sẽ override bằng JS */
+        }
+
+        .cta:hover{ background:var(--red); border-color:var(--red) }
+    </style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="tickets-wall" aria-hidden="true">
+    <div class="tickets-layer l1"></div>
+    <div class="tickets-layer l2"></div>
+</div>
+
+<div id="site-header"></div>
+
+<main class="shell">
+    <div class="layout">
+        <section class="film profile-panel">
+            <div class="hero">
+                <div class="avatar-wrapper" id="avatarArea" title="Xem/đổi ảnh đại diện">
+                    <img id="avatarImg" src="/image/avatar.png" alt="Avatar">
+                    <button class="avatar-fab" id="avatarFab"><i class="fa-solid fa-camera"></i></button>
+                </div>
+                <div id="avatarMenu" class="popover">
+                    <div class="pop-item" id="actionView"><i class="fa-regular fa-image"></i> Xem ảnh đại diện</div>
+                    <div class="pop-item" id="actionChange"><i class="fa-solid fa-image-portrait"></i> Đổi ảnh đại diện</div>
+                </div>
+                <input type="file" id="quickAvatarFile" accept="image/*" style="display:none;" />
+                <div id="avatarViewer" class="viewer">
+                    <button class="close" id="viewerClose" aria-label="Đóng">&times;</button>
+                    <img id="viewerImg" src="/image/avatar.png" alt="Avatar preview">
+                </div>
+                <div class="title">
+                    <h3 id="fullNameDisplay">Chào mừng, User!</h3>
+                    <div class="sub">Hồ sơ & bảo mật tài khoản</div>
+                </div>
+                <div class="points"><i class="fa-solid fa-star"></i><span id="infoPoints">0</span> điểm</div>
+            </div>
+
+            <ul class="nav nav-pills pillbar" id="profileTabs">
+                <li class="nav-item"><a class="nav-link active" data-tab="info"><i class="fa-regular fa-id-card me-2"></i>Thông tin</a></li>
+                <li class="nav-item"><a class="nav-link" data-tab="edit"><i class="fa-solid fa-pen-to-square me-2"></i>Chỉnh sửa</a></li>
+                <li class="nav-item"><a class="nav-link" data-tab="password"><i class="fa-solid fa-lock me-2"></i>Mật khẩu</a></li>
+            </ul>
+
+            <div class="tab-card tab-content">
+
+                <div id="info" class="tab-pane active">
+                    <ul class="list-group">
+                        <li class="list-group-item"><strong>Họ tên:</strong> <span id="infoFullName"></span></li>
+                        <li class="list-group-item"><strong>Email:</strong> <span id="infoEmail"></span></li>
+                        <li class="list-group-item"><strong>Số điện thoại:</strong> <span id="infoPhone"></span></li>
+                        <li class="list-group-item"><strong>Địa chỉ:</strong> <span id="infoAddress"></span></li>
+                        <li class="list-group-item"><strong>Vai trò:</strong> <span id="infoRole"></span></li>
+                        <li class="list-group-item"><strong>Ngày mở tài khoản:</strong> <span id="infoCreatedAt"></span></li>
+                    </ul>
+                </div>
+
+                <!-- EDIT -->
+                <div id="edit" class="tab-pane" style="display:none;">
+                    <form id="editForm" enctype="multipart/form-data">
+                        <div class="mb-3"><label for="fullNameInput">Họ tên</label><input type="text" id="fullNameInput" name="fullName" class="form-control"></div>
+                        <div class="mb-3"><label for="phoneInput">Số điện thoại</label><input type="text" id="phoneInput" name="phoneNumber" class="form-control"></div>
+                        <div class="mb-3"><label for="addressInput">Địa chỉ</label><input type="text" id="addressInput" name="address" class="form-control"></div>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Lưu thay đổi</button>
+                    </form>
+
+                    <hr class="my-4" style="border:none;height:1px;background:linear-gradient(90deg,transparent,#1b2b4a,transparent)">
+
+                    <!-- Change Email with OTP -->
+                    <h5>Thay đổi địa chỉ Email</h5>
+                    <form id="changeEmailForm">
+                        <div class="mb-3"><label for="newEmail" class="form-label">Địa chỉ Email mới</label><input type="email" id="newEmail" class="form-control" required></div>
+                        <button type="button" id="sendOtpBtn" class="btn btn-secondary">Gửi OTP</button>
+                        <div id="otpSection" style="display:none; margin-top:15px;">
+                            <div class="mb-3"><label for="otpCode" class="form-label">Gửi OTP</label><input type="text" id="otpCode" class="form-control" required></div>
+                            <button type="submit" class="btn btn-primary">Xác nhận & cập nhật Email</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- PASSWORD -->
+                <div id="password" class="tab-pane" style="display:none;">
+                    <form id="passwordForm">
+                        <div class="mb-3"><label class="form-label">Mật khẩu hiện tại</label><input type="password" id="currentPassword" name="currentPassword" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input type="password" id="newPassword" name="newPassword" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Xác nhận mật khẩu mới</label><input type="password" id="confirmPassword" name="confirmNewPassword" class="form-control" required></div>
+                        <button type="submit" class="btn btn-warning"><i class="fa-solid fa-key me-2"></i>Đổi mật khẩu</button>
+                    </form>
+                </div>
+            </div>
+
+
+        </section>
+
+        <!-- RIGHT: PROMOTIONS / NEWS -->
+        <aside class="film promo-panel">
+            <div class="promo-head">
+                <div class="promo-logo"><i class="fa-solid fa-clapperboard"></i></div>
+                <div>
+                    <h4 class="m-0" style="letter-spacing:.3px">Khuyến mãi & Sự kiện</h4>
+                    <div class="promo-sub">Ưu đãi, sự kiện, phát hành lại… (kéo ngang để xem, di chuột để tạm dừng)</div>
+                </div>
+            </div>
+
+            <!-- Rail -->
+            <div class="rail">
+                <div class="track" id="promoTrack">
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<!-- footer -->
+<div id="site-footer"></div>
+
+<!-- Load header/footer -->
+<script>
+    (async function loadHeaderFooter() {
+        try {
+            const headerEl = document.getElementById("site-header");
+            const footerEl = document.getElementById("site-footer");
+
+            // fetch header
+            const resH = await fetch("../home/customer-header.html");
+            const htmlH = await resH.text();
+            headerEl.innerHTML = htmlH;
+
+            // ép chạy script bên trong header
+            const scripts = headerEl.querySelectorAll("script");
+            scripts.forEach(s => {
+                const ns = document.createElement("script");
+                if (s.src) ns.src = s.src;
+                else ns.textContent = s.textContent;
+                document.body.appendChild(ns);
+            });
+
+            // fetch footer
+            const resF = await fetch("../home/footer.html");
+            const htmlF = await resF.text();
+            footerEl.innerHTML = htmlF;
+        } catch (err) {
+            console.error("Lỗi load header/footer:", err);
+        }
+    })();
+
+</script>
+
+<!-- Script gốc của bạn -->
+<script type="module" src="../js/profile.js"></script>
+
+<!-- Avatar popover + xem/đổi nhanh (hoạt động với api.uploadAvatar) -->
+<script type="module">
+    import { api } from "../js/api.js";
+
+    const avatarArea  = document.getElementById('avatarArea');
+    const avatarImg   = document.getElementById('avatarImg');
+    const menu        = document.getElementById('avatarMenu');
+    const quickFile   = document.getElementById('quickAvatarFile');
+    const actionView  = document.getElementById('actionView');
+    const actionChange= document.getElementById('actionChange');
+
+    const viewer      = document.getElementById('avatarViewer');
+    const viewerImg   = document.getElementById('viewerImg');
+    const viewerClose = document.getElementById('viewerClose');
+
+    function openMenuAt(el) {
+        const rect = el.getBoundingClientRect();
+
+        // Tính vị trí tương đối trong .profile-panel
+        const panelRect = document.querySelector('.profile-panel').getBoundingClientRect();
+
+        menu.style.left = `${rect.left - panelRect.left}px`;
+        menu.style.top  = `${rect.bottom - panelRect.top + 8}px`;
+
+        menu.style.display = 'block';
+    }
+
+    function closeMenu(){ menu.style.display = 'none'; }
+
+    ['avatarArea','avatarFab'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){
+            el.addEventListener('click', (e)=>{
+                e.stopPropagation();
+                if(menu.style.display === 'block') closeMenu();
+                else openMenuAt(avatarArea);
+            });
+        }
+    });
+    document.addEventListener('click', (e)=>{ if(!menu.contains(e.target)) closeMenu(); });
+
+    // xem avatar
+    actionView.addEventListener('click', ()=>{
+        closeMenu();
+        viewerImg.src = avatarImg.src || '/image/avatar.png';
+        viewer.classList.add('open');
+    });
+    viewerClose.addEventListener('click', ()=> viewer.classList.remove('open'));
+    viewer.addEventListener('click', (e)=>{ if(e.target === viewer) viewer.classList.remove('open'); });
+
+    // đổi avatar nhanh
+    actionChange.addEventListener('click', ()=>{ closeMenu(); quickFile.click(); });
+
+    quickFile.addEventListener('change', async ()=>{
+        const file = quickFile.files?.[0];
+        if(!file) return;
+        try{
+            const url = await api.uploadAvatar(file); // server trả /uploads/xxx
+            avatarImg.src = (url.startsWith('http') ? url : url) + `?t=${Date.now()}`; // chống cache
+            localStorage.setItem("avatarUrl", url);                 // ✅ Cập nhật localStorage
+            window.dispatchEvent(new Event("avatarUpdated"));
+            // ✅ Cập nhật avatar trong header nếu có
+            const headerAvatar = document.getElementById("headerAvatar");
+            if (headerAvatar) headerAvatar.src = (url.startsWith('http') ? url : '/' + url) + `?t=${Date.now()}`;
+
+            if (typeof window.loadProfile === 'function') window.loadProfile();
+            alert('Đổi ảnh đại diện thành công!');
+        }catch(err){
+            console.error('Upload avatar error:', err);
+            alert(err.message || 'Không thể đổi ảnh đại diện');
+        }finally{
+            quickFile.value = '';
+        }
+    });
+
+    // chuẩn hóa src nếu BE trả thiếu '/'
+    const s = avatarImg.getAttribute('src')||'';
+    if(s && !s.startsWith('http') && !s.startsWith('/')) avatarImg.setAttribute('src','/'+s);
+</script>
+</body>
+</html>

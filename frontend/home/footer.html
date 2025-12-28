@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>CineMaster - Footer</title>
+
+    <!-- Font Việt -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary:#e50914;
+            --footer-bg:#152040;
+            --footer-ink:#0D1326;
+            --text:#ffffff;
+            --muted:#cfd8e3;
+        }
+
+        .cm-footer {
+            background: linear-gradient(180deg, var(--footer-bg), var(--footer-ink));
+            color: var(--muted);
+            font-family: 'Be Vietnam Pro', sans-serif;
+            padding: 50px 0 30px;
+            border-top: 3px solid var(--primary);
+            box-shadow: 0 -4px 20px rgba(229,9,20,.25);
+        }
+
+        .cm-footer .footer-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-around;  /* 👉 các cột cách xa đều nhau */
+            align-items: flex-start;
+            flex-wrap: wrap;
+            text-align: center;
+        }
+
+
+        /* Brand */
+        .cm-footer .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .cm-footer .slogan {
+            font-size: 0.95rem;
+            opacity: .85;
+        }
+
+        /* Links */
+        .cm-footer .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+        .cm-footer .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+            transition: color .25s ease;
+        }
+        .cm-footer .footer-links a::after {
+            content:"";
+            position:absolute;
+            left:0; bottom:-4px;
+            width:0; height:2px;
+            background: var(--primary);
+            transition: width .25s ease;
+        }
+        .cm-footer .footer-links a:hover {
+            color:#fff;
+        }
+        .cm-footer .footer-links a:hover::after {
+            width:100%;
+        }
+
+        /* Social */
+        .cm-footer .social {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 1.4rem;
+            margin-top: 10px;
+        }
+        .cm-footer .social a {
+            color: var(--muted);
+            transition: color .3s ease, transform .3s ease;
+        }
+        .cm-footer .social a:hover {
+            color: var(--primary);
+            transform: scale(1.2);
+        }
+
+        /* Copy */
+        .cm-footer .copy {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+            opacity: .8;
+        }
+    </style>
+</head>
+<body>
+
+<!-- FOOTER -->
+<footer class="cm-footer">
+    <div class="footer-container">
+        <!-- Cột 1 -->
+        <div>
+            <div class="brand">
+                <i class="fas fa-film"></i> CineMaster
+            </div>
+            <p class="slogan">Trải nghiệm điện ảnh đỉnh cao,<br> sống cùng cảm xúc phim.</p>
+        </div>
+
+        <!-- Cột 2 -->
+        <div>
+            <h4>Thông tin</h4>
+            <nav class="footer-links">
+                <a href="#">Liên hệ</a>
+                <a href="#">Điều khoản sử dụng</a>
+                <a href="#">Chính sách bảo mật</a>
+            </nav>
+        </div>
+
+        <!-- Cột 3 -->
+        <div>
+            <h4>Kết nối</h4>
+            <div class="social">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <p class="copy">
+        © <span id="cmYear"></span> CineMaster. Mọi quyền được bảo lưu.
+    </p>
+</footer>
+
+<script>
+    document.getElementById('cmYear').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

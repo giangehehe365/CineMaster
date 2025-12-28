@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>Thanh toán ngân hàng (VietQR - MBBank)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --ink: #06101f;
+            --bg: #0b162c;
+            --border: #1b2b4a;
+            --blue: #0aa3ff;
+            --cyan: #22c1ff;
+            --red: #e50914;
+            --text-light: #e6f1ff;
+            --text-muted: #9aa7b3;
+        }
+        html, body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            color: var(--text-light);
+            min-height: 100vh;
+            background-color: var(--ink);
+            background-image:
+                    radial-gradient(1200px 600px at -10% -35%, rgba(10, 163, 255, 0.18), transparent 60%),
+                    radial-gradient(900px 400px at 120% -20%, rgba(34, 193, 255, 0.12), transparent 60%),
+                    linear-gradient(180deg, var(--ink), var(--bg));
+            background-repeat: no-repeat, no-repeat, no-repeat;
+            background-size: 1200px 600px, 900px 400px, 100% 100%;
+            background-position: -10% -35%, 120% -20%, 0 0;
+            background-attachment: fixed, fixed, fixed;
+            overflow-x: hidden;
+        }
+        .card-custom {
+            background: rgba(8, 20, 40, 0.45);
+            border: 1px solid rgba(34, 193, 255, 0.25);
+            border-radius: 18px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(10, 163, 255, 0.15);
+        }
+        .btn-cyan {
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(34, 193, 255, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-cyan:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(34, 193, 255, 0.5);
+        }
+        input.form-control {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+        .alert-custom {
+            background: rgba(34, 193, 255, 0.1);
+            border: 1px solid rgba(34, 193, 255, 0.25);
+            color: var(--text-light);
+        }
+        img.qr {
+            border: 3px solid var(--cyan);
+            border-radius: 16px;
+            box-shadow: 0 0 20px rgba(34, 193, 255, 0.3);
+            margin: 10px 0;
+        }
+        code {
+            background: rgba(17, 28, 47, 0.8);
+            color: var(--cyan);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(34, 193, 255, 0.2);
+        }
+
+
+        /* Ticket Pattern Overlay */
+        .tickets-wall {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .tickets-wall .tickets-layer {
+            position: absolute;
+            inset: -10%;
+            background-repeat: repeat;
+            background-size: 320px 160px;
+            opacity: 0.14;
+            filter: drop-shadow(0 0 20px rgba(34, 193, 255, 0.18));
+            transform-origin: center center;
+        }
+        .tickets-wall .l1 {
+            transform: rotate(-3deg) scale(1.04);
+            background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' viewBox='0 0 320 160'%3E%3Crect fill='none' width='320' height='160'/%3E%3Cg opacity='0.95'%3E%3Cg transform='translate(8,8)'%3E%3Cpath d='M0 24 a12 12 0 0 1 12 -12 h200 a10 10 0 0 0 10 -10 a12 12 0 0 1 12 12 v60 a12 12 0 0 1 -12 12 a10 10 0 0 0 -10 10 H12 a12 12 0 0 1 -12 -12z' fill='%23192A43' stroke='%2322c1ff' stroke-width='2'/%3E%3Cline x1='140' y1='12' x2='140' y2='96' stroke='%2322c1ff' stroke-opacity='0.18' stroke-dasharray='6 6' /%3E%3Ccircle cx='60' cy='54' r='22' fill='none' stroke='%2322c1ff' stroke-opacity='0.35' stroke-width='3'/%3E%3Ccircle cx='60' cy='54' r='5' fill='%2322c1ff' opacity='0.3'/%3E%3Cg fill='%2322c1ff' opacity='0.35'%3E%3Ccircle cx='49' cy='44' r='5'/%3E%3Ccircle cx='71' cy='44' r='5'/%3E%3Ccircle cx='49' cy='64' r='5'/%3E%3Ccircle cx='71' cy='64' r='5'/%3E%3C/g%3E%3Cg transform='translate(164,32)' stroke='%230aa3ff' stroke-opacity='0.38'%3E%3Crect x='0' y='0' width='60' height='24' fill='none'/%3E%3Cpath d='M3 0 v24 M8 0 v24 M11 0 v24 M16 0 v24 M22 0 v24 M27 0 v24 M33 0 v24 M38 0 v24 M45 0 v24 M51 0 v24 M56 0 v24' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(164,66)' stroke='%230aa3ff' stroke-opacity='0.45'%3E%3Cline x1='0' y1='0' x2='76' y2='0' stroke-width='2'/%3E%3Cline x1='0' y1='10' x2='62' y2='10' stroke-width='2'/%3E%3Cline x1='0' y1='20' x2='70' y2='20' stroke-width='2'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(8,88)'%3E%3Cpath d='M0 24 a12 12 0 0 1 12 -12 h200 a10 10 0 0 0 10 -10 a12 12 0 0 1 12 12 v60 a12 12 0 0 1 -12 12 a10 10 0 0 0 -10 10 H12 a12 12 0 0 1 -12 -12z' fill='%231b2f50' stroke='%2322c1ff' stroke-width='2'/%3E%3Cline x1='140' y1='12' x2='140' y2='96' stroke='%2322c1ff' stroke-opacity='0.18' stroke-dasharray='6 6'/%3E%3Ccircle cx='60' cy='54' r='22' fill='none' stroke='%2322c1ff' stroke-opacity='0.32' stroke-width='3'/%3E%3Ccircle cx='60' cy='54' r='5' fill='%2322c1ff' opacity='0.28'/%3E%3Cg fill='%2322c1ff' opacity='0.32'%3E%3Ccircle cx='49' cy='44' r='5'/%3E%3Ccircle cx='71' cy='44' r='5'/%3E%3Ccircle cx='49' cy='64' r='5'/%3E%3Ccircle cx='71' cy='64' r='5'/%3E%3C/g%3E%3Cg transform='translate(164,32)' stroke='%230aa3ff' stroke-opacity='0.38'%3E%3Cpath d='M3 0 v24 M8 0 v24 M11 0 v24 M16 0 v24 M22 0 v24 M27 0 v24 M33 0 v24 M38 0 v24 M45 0 v24 M51 0 v24 M56 0 v24' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(164,66)' stroke='%230aa3ff' stroke-opacity='0.45'%3E%3Cline x1='0' y1='0' x2='76' y2='0' stroke-width='2'/%3E%3Cline x1='0' y1='10' x2='62' y2='10' stroke-width='2'/%3E%3Cline x1='0' y1='20' x2='70' y2='20' stroke-width='2'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .tickets-wall .l2 {
+            transform: rotate(3deg) scale(1.06);
+            background-position: 160px 80px;
+            opacity: 0.10;
+            background-image: inherit;
+        }
+
+
+
+
+        /* Grain Effect */
+        .grain {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            opacity: 0.14;
+            mix-blend-mode: screen;
+            background-image:
+                    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px),
+                    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px);
+            background-size: 200px 200px, 260px 260px;
+            animation: drift 18s linear infinite alternate;
+            z-index: 5;
+        }
+        @keyframes drift {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(30px, -25px, 0); }
+        }
+    </style>
+</head>
+<body>
+<div id="header"></div>
+
+
+<div class="grain"></div>
+<div class="tickets-wall" aria-hidden="true">
+    <div class="tickets-layer l1"></div>
+    <div class="tickets-layer l2"></div>
+</div>
+
+
+<div class="container" style="max-width:520px; margin-top: 100px; margin-bottom: 80px;">
+    <div class="card-custom">
+        <h4 class="text-center mb-3"><i class="fas fa-credit-card me-2"></i>💳 Thanh toán chuyển khoản (MBBank)</h4>
+        <label class="form-label">Số tiền (VNĐ)</label>
+        <input id="amount" class="form-control mb-3" value="10000" type="number" min="1000"/>
+
+
+
+
+        <button id="create" class="btn btn-cyan w-100 fw-semibold">
+            Tạo mã & Hiển thị hướng dẫn
+        </button>
+
+
+
+
+        <div id="paybox" class="mt-4 text-center" style="display:none">
+            <div id="qrContainer" class="mb-3"></div>
+            <div class="alert alert-custom text-dark fw-medium" id="info"></div>
+
+
+
+
+            <p class="mb-2">1️⃣ Quét mã QR trên (hoặc chuyển khoản tới)</p>
+            <p class="mb-2"><b id="account" class="fs-5"></b> – <span id="bank"></span></p>
+
+
+
+
+            <p class="mb-3">2️⃣ <b>Bắt buộc</b> ghi nội dung: <code id="code"></code></p>
+
+
+
+
+            <p class="small text-muted mb-4">
+                Sau khi chuyển khoản, hệ thống sẽ tự động kiểm tra Google Sheet và hiển thị kết quả.
+            </p>
+
+
+
+
+            <div id="status" class="mt-4 text-center">
+                <span style="font-weight:600;">Trạng thái:</span><br>
+                <b id="statustxt" style="color:orange; font-size:18px;">
+                    ⏳ Đang chờ thanh toán...
+                </b>
+            </div>
+
+
+
+
+        </div>
+    </div>
+</div>
+
+
+<div id="footer"></div>
+
+
+<script>
+    const BACKEND = "http://localhost:8080";
+
+
+
+
+    // 🟢 Lấy dữ liệu từ confirmBooking.html (đã lưu trong localStorage)
+    const bookingData = JSON.parse(localStorage.getItem("successBookingData") || "{}");
+    const amountInput = document.getElementById("amount");
+
+
+
+
+    // Hiển thị sẵn tổng tiền (nếu có)
+    if (bookingData && bookingData.grandTotal) {
+        amountInput.value = bookingData.grandTotal;
+    } else {
+        amountInput.value = 10000;
+    }
+
+
+
+
+    document.getElementById('create').addEventListener('click', async () => {
+        const amount = document.getElementById('amount').value.trim();
+        const ticketId = bookingData?.ticketId;
+
+
+
+
+        if (!amount || amount <= 0) {
+            alert("⚠️ Vui lòng nhập số tiền hợp lệ!");
+            return;
+        }
+
+
+
+
+        try {
+            // 🔹 Gửi yêu cầu tạo mã thanh toán
+            const res = await fetch(BACKEND + "/api/v1/payments/create", {
+                method: "POST",
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ amount, ticketId })
+            });
+
+
+
+
+            if (!res.ok) throw new Error("Không thể tạo yêu cầu thanh toán.");
+            const data = await res.json();
+
+
+
+
+            if (data.error) {
+                alert("❌ Lỗi: " + data.error);
+                return;
+            }
+
+
+
+
+            // ✅ Hiển thị hướng dẫn + QR
+            document.getElementById('paybox').style.display = 'block';
+            document.getElementById('account').textContent = data.accountNumber || "0345506824";
+            document.getElementById('bank').textContent = data.bankName || "MBBank";
+            document.getElementById('code').textContent = data.code;
+            document.getElementById('info').textContent = data.noteHint || "Vui lòng ghi đúng nội dung chuyển khoản để hệ thống nhận diện.";
+
+
+
+
+            // ✅ Tạo mã QR VietQR (MBBank)
+            const accountNumber = (data.accountNumber || "0345506824").trim();
+            const addInfo = encodeURIComponent(data.code || "CineMaster");
+            const bankCode = "970422"; // ✅ Mã acqId chính xác của MBBank
+            const qrUrl = `https://img.vietqr.io/image/${bankCode}-${accountNumber}-compact2.png?amount=${amount}&addInfo=${addInfo}&accountName=CineMaster`;
+            console.log("✅ QR URL:", qrUrl); // Debug
+
+
+
+
+            document.getElementById('qrContainer').innerHTML =
+                `<img src="${qrUrl}" class="qr" width="250" alt="QR Thanh toán">`;
+            // ✅ Bắt đầu kiểm tra trạng thái giao dịch (poll Google Sheet)
+            pollStatus(data.code, BACKEND + (data.pollUrl || `/api/v1/payments/status/${data.code}`), ticketId);
+
+
+
+
+        } catch (err) {
+            console.error(err);
+            alert("❌ Lỗi khi tạo thanh toán: " + err.message);
+        }
+    });
+
+
+
+
+
+
+
+
+    // ========================= 🧩 Hàm kiểm tra trạng thái thanh toán =========================
+    async function pollStatus(code, url, ticketId) {
+        const statusEl = document.getElementById('statustxt');
+        let tries = 0;
+        const maxTries = 30; // ⏱ 2.5 phút (30 x 5s)
+        const pollInterval = 5000;
+
+
+
+
+        statusEl.textContent = 'Đang kiểm tra giao dịch...';
+        statusEl.style.color = 'orange';
+
+
+
+
+        const interval = setInterval(async () => {
+            tries++;
+
+
+
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("Không thể truy cập API trạng thái.");
+
+
+
+
+                let data;
+                try {
+                    data = await res.json();
+                } catch {
+                    console.warn("⚠️ API trả về dữ liệu trống hoặc lỗi JSON.");
+                    return;
+                }
+
+
+
+
+                // 🔹 Log debug
+                console.log(`🔁 Lần ${tries}:`, data);
+
+
+
+
+                if (data.status === 'paid' || data.status === 'success') {
+                    clearInterval(interval);
+                    statusEl.textContent = '✅ Đã nhận thanh toán!';
+                    statusEl.style.color = 'limegreen';
+
+
+
+
+                    alert("✅ Thanh toán thành công! Hệ thống đã phát hiện giao dịch.");
+
+
+
+
+                    // 🟢 Gọi API xác nhận vé (verify-payment)
+                    if (ticketId) {
+                        try {
+                            const verifyRes = await fetch(`${BACKEND}/api/v1/tickets/${ticketId}/verify-payment`);
+                            if (!verifyRes.ok) throw new Error("Backend không phản hồi đúng.");
+
+
+
+
+                            const verifyData = await verifyRes.json();
+                            console.log("🎫 Kết quả xác nhận vé:", verifyData);
+
+
+
+
+                            // Kiểm tra phản hồi từ backend
+                            if (verifyData?.error || verifyData?.code === 500) {
+                                alert("⚠️ Lỗi khi xác nhận vé: " + (verifyData.message || "Không rõ nguyên nhân."));
+                                return;
+                            }
+
+
+
+
+                            // ✅ Lưu lại kết quả để successBooking.html hiển thị
+                            localStorage.setItem("lastPaymentResult", JSON.stringify({
+                                status: "success",
+                                ticketId: ticketId,
+                                message: "Thanh toán & xác nhận vé thành công!",
+                                data: verifyData,
+                                time: new Date().toISOString()
+                            }));
+
+
+
+
+                            // ✅ Chuyển hướng sang trang thông báo thành công
+                            statusEl.textContent = '🎟️ Vé đã được xác nhận, đang chuyển trang...';
+                            statusEl.style.color = 'cyan';
+
+
+
+
+                            setTimeout(() => {
+                                window.location.href = "../user/successBooking.html";
+                            }, 2000);
+
+
+
+
+                            return; // Dừng hàm
+                        } catch (err) {
+                            console.error("❌ Lỗi khi xác nhận vé:", err);
+                            alert("⚠️ Lỗi xác nhận vé. Vui lòng kiểm tra email hoặc vào mục Vé của bạn.");
+                        }
+                    }
+
+
+
+
+                } else {
+                    // 🔸 Nếu chưa thấy giao dịch, hiển thị trạng thái chờ
+                    statusEl.textContent = `⏳ Đang chờ giao dịch... (${tries}/${maxTries})`;
+                    statusEl.style.color = 'orange';
+                }
+
+
+
+
+                // 🕒 Hết thời gian chờ
+                if (tries >= maxTries) {
+                    clearInterval(interval);
+                    statusEl.textContent = '❌ Hết thời gian chờ.';
+                    statusEl.style.color = 'red';
+                    alert("⏰ Hết thời gian chờ. Vui lòng kiểm tra lại giao dịch hoặc thử lại sau.");
+                }
+            } catch (e) {
+                console.error("❌ Lỗi polling trạng thái:", e);
+                statusEl.textContent = '⚠️ Lỗi kết nối.';
+                statusEl.style.color = 'red';
+            }
+        }, pollInterval);
+    }
+
+
+
+
+
+
+
+
+</script>
+
+
+<script>
+    /* ================= HEADER (fix cứng, đồng bộ avatar + tên) ================= */
+    (async function loadHeader() {
+        const headerEl = document.getElementById("header");
+        try {
+            const res = await fetch("../home/customer-header.html");
+            const html = await res.text();
+            headerEl.innerHTML = html;
+
+
+
+
+            // ✅ ép chạy script trong file header
+            const scripts = headerEl.querySelectorAll("script");
+            scripts.forEach(s => {
+                const ns = document.createElement("script");
+                if (s.src) ns.src = s.src;
+                else ns.textContent = s.textContent;
+                document.body.appendChild(ns);
+            });
+        } catch (err) {
+            console.error("Lỗi load header:", err);
+        }
+    })();
+
+
+
+
+    // 🧩 Load footer
+    fetch("../home/footer.html")
+        .then(r => r.text())
+        .then(h => document.getElementById("footer").innerHTML = h);
+
+
+
+
+    // 🔹 Tab filter style (nếu có)
+    document.querySelectorAll('.filter-tabs button').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('.filter-tabs button').forEach(btn => {
+                btn.classList.remove('btn-custom-active');
+                btn.classList.add('btn-custom-outline');
+            });
+            this.classList.remove('btn-custom-outline');
+            this.classList.add('btn-custom-active');
+        });
+    });
+</script>
+
+
+</body>
+</html>
+
